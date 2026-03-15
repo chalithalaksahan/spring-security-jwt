@@ -12,6 +12,7 @@ import edu.icet.util.Role;
 import io.jsonwebtoken.security.Password;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -59,7 +60,16 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse login(LoginRequestDto request) {
-        return null;
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getUsername(),
+                        request.getPassword()
+                )
+        );
+        UserDetails details = userDetailsService.loadUserByUsername(request.getUsername());
+        String token = jwtService.generateToken(details);
+        Role role = getRoleFromAuthorities(details.getAuthorities());
+        return new AuthResponse(token, request.getUsername(),role);
     }
 
     @Override
