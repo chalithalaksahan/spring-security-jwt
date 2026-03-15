@@ -3,6 +3,8 @@ package edu.icet.service.impl;
 import edu.icet.service.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
@@ -10,10 +12,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.util.Collection;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -42,41 +41,46 @@ public class JwtServiceImpl implements JwtService {
 
     @Override
     public String getFirstAuthority(Collection<? extends GrantedAuthority> authorities) {
-        return "";
+        return authorities.stream().findFirst().map(GrantedAuthority::getAuthority)
+                .orElse("ROLE_USER");
     }
 
     @Override
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        return false;
+        return extractUsername(token).equals(userDetails.getUsername()) && !isTokenExpired(token);
     }
 
     @Override
     public boolean isTokenExpired(String token) {
-        return false;
+        return extractExpiration(token).before(new Date());
     }
 
     @Override
     public String extractUsername(String token) {
-        return "";
+        return extractAllClaims(token).getSubject();
     }
 
     @Override
     public String extractRole(String token) {
-        return "";
+        return (String) extractAllClaims(token).get("role");
     }
 
     @Override
     public Date extractExpiration(String token) {
-        return null;
+        return extractAllClaims(token).getExpiration();
     }
 
     @Override
     public Claims extractAllClaims(String token) {
-        return null;
+        return Jwts.parser()
+                .verifyWith(getSignKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     @Override
     public SecretKey getSignKey() {
-        return null;
+        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretKey));
     }
 }
