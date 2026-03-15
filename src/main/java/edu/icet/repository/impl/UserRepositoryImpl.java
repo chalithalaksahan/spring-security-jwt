@@ -39,16 +39,23 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public boolean existsByUsername(String username) {
-        return false;
+       return findByEmail(username)!= null;
     }
 
     @Override
     public boolean existsByEmail(String email) {
-        return false;
+        return findByEmail(email)!= null;
     }
 
     @Override
     public UserEntity save(UserEntity userEntity) {
-        return null;
+        template.update("INSERT INTO users (username, email,password,role,enabled) VALUES (?,?,?,?,?)",
+            userEntity.getUsername(),
+            userEntity.getEmail(),
+            userEntity.getPassword(),
+            userEntity.getRole().name(),
+            userEntity.getEnabled()
+        );
+        return findByUsername(userEntity.getUsername());
     }
 }
