@@ -74,6 +74,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Role getRoleFromAuthorities(Collection<? extends GrantedAuthority> authorities) {
-        return null;
+        return authorities.stream()
+                .findFirst()
+                .map(a->Role.valueOf(a.getAuthority()))
+                .orElse(Role.ROLE_USER);
     }
 }
