@@ -1,0 +1,21 @@
+package edu.icet.entity;
+
+import edu.icet.util.Role;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class UserEntity {
+    private Long id;
+    private String username;
+    private String email;
+    private String password;
+    private Role role;
+    private  Boolean enabled;
+
+}
