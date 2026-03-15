@@ -64,7 +64,6 @@ public class SecurityConfig {
         }catch (Exception e){
             throw new IllegalStateException("Failed to get AuthenticationManager",e);
         }
-
     }
     @Bean
     public PasswordEncoder passwordEncoder(){
