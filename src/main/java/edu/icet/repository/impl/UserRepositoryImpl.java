@@ -4,6 +4,7 @@ import edu.icet.entity.UserEntity;
 import edu.icet.repository.UserRepository;
 import edu.icet.util.Role;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -27,14 +28,18 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public UserEntity findByEmail(String email) {
-        return template.queryForObject("SELECT * FROM users WHERE email= ?",(rs, rowNum) -> new UserEntity(
-                rs.getLong("id"),
-                rs.getString("username"),
-                rs.getString("email"),
-                rs.getString("password"),
-                Role.valueOf(rs.getString("role")),
-                rs.getBoolean("enabled")
-        ) ,email);
+       try {
+           return template.queryForObject("SELECT * FROM users WHERE email= ?",(rs, rowNum) -> new UserEntity(
+                   rs.getLong("id"),
+                   rs.getString("username"),
+                   rs.getString("email"),
+                   rs.getString("password"),
+                   Role.valueOf(rs.getString("role")),
+                   rs.getBoolean("enabled")
+           ) ,email);
+       }catch (EmptyResultDataAccessException e){
+           return  null;
+       }
     }
 
     @Override
