@@ -27,7 +27,14 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public UserEntity findByEmail(String email) {
-        return null;
+        return template.queryForObject("SELECT * FROM users WHERE email=?",(rs, rowNum) -> new UserEntity(
+                rs.getLong("id"),
+                rs.getString("username"),
+                rs.getString("email"),
+                rs.getString("password"),
+                Role.valueOf(rs.getString("role")),
+                rs.getBoolean("enabled")
+        ) ,email);
     }
 
     @Override
